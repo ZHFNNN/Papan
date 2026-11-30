@@ -28,6 +28,7 @@ export default defineConfig({
         "lib/upload.ts",
         "lib/photo-hash.ts",
         "lib/whatsapp.ts",
+        "lib/cron-auth.ts",
       ],
     },
   },
