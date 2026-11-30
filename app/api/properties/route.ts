@@ -3,14 +3,14 @@ import { prisma } from '@/lib/prisma';
 import { normalizeCategory } from '@/lib/property-input';
 import { getCachedPropertyList, setCachedPropertyList } from '@/lib/property-list-cache';
 
-// Untuk filter: cocokkan nilai lama (SELL/RENT/KOSAN) maupun baru (JUAL/SEWA) di database
+// Untuk filter: cocokkan nilai lama (SELL/SALE/RENT/KOSAN) maupun baru (JUAL/SEWA) di database
 function normalizeListingTypeFilter(value: string | null): string[] | null {
   if (!value) return null;
 
   const normalized = value.trim().toUpperCase();
 
-  if (normalized === 'SELL' || normalized === 'JUAL') {
-    return ['SELL', 'JUAL'];
+  if (normalized === 'SELL' || normalized === 'SALE' || normalized === 'JUAL') {
+    return ['SELL', 'SALE', 'JUAL'];
   }
 
   if (normalized === 'RENT' || normalized === 'SEWA' || normalized === 'KOSAN') {

@@ -58,6 +58,7 @@ describe("normalizeCategory", () => {
 describe("normalizeListingType", () => {
   it("maps legacy English / kosan values", () => {
     expect(normalizeListingType("SELL")).toBe("JUAL");
+    expect(normalizeListingType("SALE")).toBe("JUAL");
     expect(normalizeListingType("rent")).toBe("SEWA");
     expect(normalizeListingType("KOSAN")).toBe("SEWA");
   });

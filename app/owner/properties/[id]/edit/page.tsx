@@ -88,7 +88,8 @@ function normalizeListingType(value: unknown): ListingType {
   if (typeof value !== 'string') return '';
   switch (value.trim().toUpperCase()) {
     case 'JUAL':
-    case 'SELL': return 'JUAL';
+    case 'SELL':
+    case 'SALE': return 'JUAL';
     case 'SEWA':
     case 'RENT': return 'SEWA';
     default:     return '';

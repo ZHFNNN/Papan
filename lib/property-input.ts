@@ -16,11 +16,11 @@ export function normalizeCategory(category: unknown): PropertyCategory | null {
     : null;
 }
 
-/** Simpan listingType sebagai JUAL / SEWA (SELL, RENT, KOSAN dari form lama ikut dipetakan). */
+/** Simpan listingType sebagai JUAL / SEWA (SELL, SALE, RENT, KOSAN dari data lama ikut dipetakan). */
 export function normalizeListingType(listingType: unknown): ListingType | null {
   if (typeof listingType !== 'string') return null;
   const normalized = listingType.trim().toUpperCase();
-  if (normalized === 'SELL') return 'JUAL';
+  if (normalized === 'SELL' || normalized === 'SALE') return 'JUAL';
   if (normalized === 'RENT' || normalized === 'KOSAN') return 'SEWA';
   return (LISTING_TYPES as readonly string[]).includes(normalized) ? (normalized as ListingType) : null;
 }
