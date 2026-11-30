@@ -5,19 +5,17 @@ export async function GET() {
   const admin = await requireAdmin();
   if ('error' in admin) return admin.error;
 
-  // Ambil notif tipe ADMIN_BROADCAST, group by title+message+createdAt (ambil distinct)
-  // Karena createMany membuat row terpisah per user, kita ambil 1 per "batch" menggunakan
-  // groupBy atau ambil yang distinct createdAt-nya cukup dekat
-  // Pendekatan sederhana: ambil notif ADMIN_BROADCAST milik admin pertama saja per batch
-  // Lebih baik: simpan satu record "broadcast log" — tapi untuk sekarang kita query distinct
-
+  // Ambil notif tipe ADMIN_BROADCAST dan PROMO_SUGGESTION
   const raw = await prisma.notification.findMany({
-    where: { type: 'ADMIN_BROADCAST' },
+    where: {
+      type: { in: ['ADMIN_BROADCAST', 'PROMO_SUGGESTION'] },
+    },
     select: {
       id: true,
       title: true,
       message: true,
       imageUrl: true,
+      type: true,
       createdAt: true,
     },
     orderBy: { createdAt: 'desc' },
@@ -25,12 +23,12 @@ export async function GET() {
     take: 50,
   });
 
-  // Untuk setiap broadcast, hitung jumlah penerima
+  // Untuk setiap broadcast / saran promo, hitung jumlah penerima
   const withCount = await Promise.all(
     raw.map(async (n) => {
       const count = await prisma.notification.count({
         where: {
-          type: 'ADMIN_BROADCAST',
+          type: n.type,
           title: n.title,
           message: n.message,
           createdAt: {

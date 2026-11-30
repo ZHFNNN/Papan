@@ -25,6 +25,7 @@ interface SentNotification {
   title: string;
   message: string;
   imageUrl: string | null;
+  type?: 'ADMIN_BROADCAST' | 'PROMO_SUGGESTION';
   createdAt: string;
   recipientCount: number;
 }
@@ -370,7 +371,18 @@ export default function AdminNotificationsPage() {
                       <img src={optimizeImage(n.imageUrl, IMAGE_WIDTH.thumb)} alt="" className={styles.historyImg} loading="lazy" decoding="async" />
                     )}
                     <div className={styles.historyContent}>
-                      <p className={styles.historyTitle}>{n.title}</p>
+                      <div className={styles.historyTitleRow}>
+                        <p className={styles.historyTitle}>{n.title}</p>
+                        {n.type === 'PROMO_SUGGESTION' ? (
+                          <span className={`${styles.historyTypeBadge} ${styles.historyTypePromo}`}>
+                            Saran Promo
+                          </span>
+                        ) : (
+                          <span className={`${styles.historyTypeBadge} ${styles.historyTypeBroadcast}`}>
+                            Broadcast
+                          </span>
+                        )}
+                      </div>
                       <p className={styles.historyMsg}>{n.message.slice(0, 120)}{n.message.length > 120 ? '...' : ''}</p>
                       <p className={styles.historyMeta}>{formatDate(n.createdAt)} · {n.recipientCount} penerima</p>
                     </div>

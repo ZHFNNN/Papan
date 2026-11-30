@@ -139,6 +139,18 @@
 .historyImg { width: 72px; height: 52px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
 .historyContent { flex: 1; min-width: 0; }
 .historyTitle { font-size: 13px; font-weight: 600; color: #fff; margin: 0 0 3px; }
+.historyTitleRow { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
+.historyTypeBadge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7);
+  letter-spacing: 0.2px; line-height: 1.2;
+}
+.historyTypePromo {
+  background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.historyTypeBroadcast {
+  background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
+}
 .historyMsg { font-size: 12px; color: rgba(255,255,255,0.5); margin: 0 0 6px; line-height: 1.4; }
 .historyMeta { font-size: 11px; color: rgba(255,255,255,0.3); margin: 0; }
 
