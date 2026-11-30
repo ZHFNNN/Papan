@@ -14,6 +14,7 @@ import { formatPrice } from '@/lib/format-price';
 import { IMAGE_WIDTH, optimizeImage } from '@/lib/image';
 import CardImageCarousel from '@/components/CardImageCarousel';
 import { type ApiProperty, type PropertyCardData, mapApiPropertyToCard } from '@/types/property';
+import { normalizeListingType } from '@/lib/property-input';
 import styles from './Kategoripage.module.css';
 import Icon from '@/components/Icon';
 
@@ -21,7 +22,12 @@ import Icon from '@/components/Icon';
 
 type ViewMode = 'grid' | 'list' | 'map';
 type SortKey = 'default' | 'price_asc' | 'price_desc' | 'newest';
-type ListingType = 'RENT' | 'SELL' | null;
+// Filter memakai nilai baru (SEWA/JUAL); data lama (RENT/KOSAN/SELL/SALE) dinormalisasi dulu.
+type ListingType = 'SEWA' | 'JUAL' | null;
+
+function listingLabel(value?: string | null): 'Sewa' | 'Jual' {
+  return normalizeListingType(value) === 'SEWA' ? 'Sewa' : 'Jual';
+}
 
 export type KategoriType = 'Apartemen' | 'Rumah' | 'Kosan';
 export type CategoryApiValue = 'APARTEMEN' | 'RUMAH' | 'KOSAN';
@@ -150,7 +156,7 @@ function GridCard({ prop }: { prop: PropertyCardData }) {
           hideSingleDot
           classNames={gridCarouselClassNames}
         >
-          <span className={styles.gcListingBadge}>{prop.listingType === 'RENT' ? 'Sewa' : 'Jual'}</span>
+          <span className={styles.gcListingBadge}>{listingLabel(prop.listingType)}</span>
         </CardImageCarousel>
 
         <div className={styles.gcBody}>
@@ -186,7 +192,7 @@ function ListCard({ prop }: { prop: PropertyCardData }) {
       <article className={styles.listCard}>
         <div className={styles.lcImgWrap}>
           <img src={optimizeImage(prop.images[0], IMAGE_WIDTH.card)} alt={prop.title} className={styles.lcImg} loading="lazy" decoding="async" />
-          <span className={styles.lcBadge}>{prop.listingType === 'RENT' ? 'Sewa' : 'Jual'}</span>
+          <span className={styles.lcBadge}>{listingLabel(prop.listingType)}</span>
         </div>
         <div className={styles.lcBody}>
           <div className={styles.lcTop}>
@@ -302,7 +308,7 @@ export default function KategoriPage({ aktif, categoryApiValue, bgImage, hotspot
 
     // Listing type
     if (filterListing) {
-      result = result.filter((p) => p.listingType === filterListing);
+      result = result.filter((p) => normalizeListingType(p.listingType) === filterListing);
     }
 
     // City
@@ -469,13 +475,13 @@ export default function KategoriPage({ aktif, categoryApiValue, bgImage, hotspot
 
             {/* Quick listing type pills */}
             <div className={styles.quickPills}>
-              {(['RENT', 'SELL'] as ListingType[]).map((type) => (
+              {(['SEWA', 'JUAL'] as ListingType[]).map((type) => (
                 <button
                   key={type!}
                   className={`${styles.quickPill} ${filterListing === type ? styles.quickPillActive : ''}`}
                   onClick={() => setFilterListing(filterListing === type ? null : type)}
                 >
-                  {type === 'RENT' ? 'Sewa' : 'Jual'}
+                  {type === 'SEWA' ? 'Sewa' : 'Jual'}
                 </button>
               ))}
             </div>
@@ -609,7 +615,7 @@ export default function KategoriPage({ aktif, categoryApiValue, bgImage, hotspot
           <div className={styles.activeFilterRow}>
             {filterListing && (
               <span className={styles.activeTag}>
-                {filterListing === 'RENT' ? 'Sewa' : 'Jual'}
+                {filterListing === 'SEWA' ? 'Sewa' : 'Jual'}
                 <button onClick={() => setFilterListing(null)}>✕</button>
               </span>
             )}
@@ -734,7 +740,7 @@ export default function KategoriPage({ aktif, categoryApiValue, bgImage, hotspot
                       >
                         <div className={styles.mpImgWrap}>
                           <img src={optimizeImage(p.images[0], IMAGE_WIDTH.thumb)} alt={p.title} className={styles.mpImg} loading="lazy" decoding="async" />
-                          <span className={styles.mpBadge}>{p.listingType === 'RENT' ? 'Sewa' : 'Jual'}</span>
+                          <span className={styles.mpBadge}>{listingLabel(p.listingType)}</span>
                         </div>
                         <div className={styles.mpInfo}>
                           <p className={styles.mpTitle}>{p.title}</p>
