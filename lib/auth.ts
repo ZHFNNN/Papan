@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { EMAIL_NOT_VERIFIED } from "@/lib/auth-errors";
 
 /**
  * Role & status KYC di-cache di memori server selama ROLE_CACHE_TTL_MS.
@@ -77,13 +78,19 @@ export const authOptions: NextAuthOptions = {
         const user = await prisma.user.findUnique({ where: { email } });
 
         // Tambahkan pengecekan: Jika user login manual tapi akunnya dibuat dari Google (password null)
-        if (!user || !user.passwordHash || !user.emailVerified) {
+        if (!user || !user.passwordHash) {
           return null;
         }
 
         const isValid = await compare(password, user.passwordHash);
         if (!isValid) {
           return null;
+        }
+
+        // Dicek SETELAH password benar, supaya status verifikasi akun
+        // tidak bocor ke orang yang tidak tahu password-nya.
+        if (!user.emailVerified) {
+          throw new Error(EMAIL_NOT_VERIFIED);
         }
 
         return {
