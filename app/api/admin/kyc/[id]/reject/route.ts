@@ -3,9 +3,13 @@ import { z } from 'zod';
 import { invalidateRoleCache } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/require-user';
+import { KYC_REJECT_REASON_MESSAGE, KYC_REJECT_REASON_MIN } from '@/lib/kyc-review';
 
 const rejectSchema = z.object({
-  reason: z.string().min(3, 'Alasan reject wajib diisi')
+  reason: z
+    .string({ error: KYC_REJECT_REASON_MESSAGE })
+    .trim()
+    .min(KYC_REJECT_REASON_MIN, KYC_REJECT_REASON_MESSAGE)
 });
 
 type Params = {
@@ -18,12 +22,13 @@ export async function PATCH(request: Request, { params }: Params) {
     return admin.error;
   }
 
-  const body = await request.json();
-  const parsed = rejectSchema.safeParse(body);
+  const body = await request.json().catch(() => null);
+  const parsed = rejectSchema.safeParse(body ?? {});
 
   if (!parsed.success) {
+    // Kirim alasan yang jelas (mis. "Catatan penolakan minimal 3 karakter."), bukan pesan generik.
     return Response.json(
-      { message: 'Payload tidak valid', errors: parsed.error.flatten() },
+      { message: parsed.error.issues[0]?.message ?? 'Payload tidak valid', errors: parsed.error.flatten() },
       { status: 400 }
     );
   }

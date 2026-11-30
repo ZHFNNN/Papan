@@ -5,6 +5,8 @@ import styles from "./page.module.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast"; // Import Toast
 import { signIn } from "next-auth/react";
+import { getSafeCallbackPath } from "@/lib/safe-callback";
+import { EMAIL_NOT_VERIFIED } from "@/lib/auth-errors";
 
 export default function LoginPage() {
   return (
@@ -23,7 +25,7 @@ function LoginPageContent() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackPath = searchParams.get("callbackUrl");
+  const callbackPath = getSafeCallbackPath(searchParams.get("callbackUrl"));
 
   useEffect(() => {
     if (searchParams.get("registered") === "1") {
@@ -93,7 +95,9 @@ function LoginPageContent() {
 
       // 4. Handle Response
       if (response && response.ok && !response.error) {
-        let redirectPath = "/auth/post-login";
+        // Kembali ke halaman asal (mis. /bookmark) kalau ada callbackUrl;
+        // kalau tidak, lewat /auth/post-login (cek personalisasi) atau /admin/kyc untuk admin.
+        let redirectPath = callbackPath ?? "/auth/post-login";
 
         if (!callbackPath) {
           try {
@@ -117,6 +121,11 @@ function LoginPageContent() {
         setTimeout(() => {
           router.push(redirectPath);
         }, 500);
+      } else if (response?.error === EMAIL_NOT_VERIFIED) {
+        toast.error(
+          "Email kamu belum diverifikasi. Cek inbox (atau folder spam) untuk tautan verifikasi, atau klik \"Kirim ulang\" di bawah kolom password.",
+          { duration: 7000 },
+        );
       } else {
         toast.error("Login gagal, periksa kembali email dan password Anda.");
       }

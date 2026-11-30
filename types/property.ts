@@ -33,6 +33,8 @@ export type PropertyCardData = {
 	kt: string;
 	km: string;
 	fasilitas: string[];
+	/** Kode fasilitas (mis. PARKIR_MOBIL), dipakai untuk filter; `fasilitas` berisi nama untuk ditampilkan. */
+	fasilitasKode: string[];
 	images: string[];
 	listingType: string;
 	createdAt?: string;
@@ -61,7 +63,7 @@ export function buildLocation(property: Pick<ApiProperty, 'address' | 'neighbour
 export function formatListingType(value?: string | null): string {
 	const normalized = value?.trim().toUpperCase();
 	if (!normalized) return '';
-	if (normalized === 'SELL' || normalized === 'JUAL') return 'Jual';
+	if (normalized === 'SELL' || normalized === 'SALE' || normalized === 'JUAL') return 'Jual';
 	if (normalized === 'RENT' || normalized === 'SEWA' || normalized === 'KOSAN') return 'Sewa';
 	return value ?? '';
 }
@@ -96,6 +98,7 @@ export function mapApiPropertyToCard(property: ApiProperty): PropertyCardData {
 		kt: '-',
 		km: '-',
 		fasilitas: property.facilities?.map((item) => item.name) ?? [],
+		fasilitasKode: property.facilities?.map((item) => item.code) ?? [],
 		images,
 		listingType: normalizedListingType,
 		createdAt,

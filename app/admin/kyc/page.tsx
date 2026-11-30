@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import styles from './page.module.css';
 import { IMAGE_WIDTH } from '@/lib/image';
+import { KYC_REJECT_REASON_MESSAGE, KYC_REJECT_REASON_MIN } from '@/lib/kyc-review';
 import AdminSidebar from '@/components/AdminSidebar';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -167,7 +168,7 @@ function DetailModal({ submission, onClose, onReview, reviewing }: ModalProps) {
               <div className={styles.actionSection}>
                 <div className={styles.notesGroup}>
                   <label className={styles.notesLabel}>
-                    Catatan Admin <span className={styles.notesHint}>(wajib diisi jika menolak)</span>
+                    Catatan Admin <span className={styles.notesHint}>(wajib diisi jika menolak, minimal {KYC_REJECT_REASON_MIN} karakter)</span>
                   </label>
                   <textarea
                     className={styles.notesInput}
@@ -237,8 +238,8 @@ export default function AdminKycPage() {
   }, [fetchSubmissions]);
 
   const handleReview = async (id: string, action: 'APPROVED' | 'REJECTED', notes: string) => {
-    if (action === 'REJECTED' && !notes.trim()) {
-      toast.error('Catatan wajib diisi jika menolak pengajuan.');
+    if (action === 'REJECTED' && notes.trim().length < KYC_REJECT_REASON_MIN) {
+      toast.error(notes.trim() ? KYC_REJECT_REASON_MESSAGE : 'Catatan wajib diisi jika menolak pengajuan.');
       return;
     }
 

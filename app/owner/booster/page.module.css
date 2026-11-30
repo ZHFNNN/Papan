@@ -868,6 +868,12 @@
   cursor: default;
 }
 
+.addCartBtnBoosted {
+  background: #f0f2f6;
+  color: rgba(25,38,60,0.45);
+  cursor: not-allowed;
+}
+
 /* ── Step Navigation ────────────────────────────────────────────────────────── */
 
 .stepNav {
