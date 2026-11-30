@@ -38,6 +38,11 @@ type Toast = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
+// Aturan ini sama dengan validasi checkout di server (app/api/owner/boosts/checkout),
+// jadi owner langsung tahu sebelum sampai ke pembayaran.
+const MSG_ALREADY_IN_CART = 'Properti ini sudah ada di keranjang. Satu properti hanya bisa memakai satu paket per checkout.';
+const MSG_STILL_BOOSTED = 'Properti ini masih memiliki booster aktif. Tunggu sampai booster berakhir untuk boost lagi.';
+
 const ADMIN_FEE = 1000;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -169,8 +174,9 @@ function CartDrawer({
                             key={prop.id}
                             className={`${styles.inlinePropOption} ${item.propertyId === prop.id ? styles.inlineEditOptionActive : ''}`}
                             onClick={() => {
-                              const dup = cart.some((c, i) => i !== idx && c.propertyId === prop.id && c.packageId === item.packageId);
-                              if (dup) { toast('Properti ini sudah ada di keranjang dengan paket yang sama.', 'error'); return; }
+                              if (prop.isBoosted) { toast(MSG_STILL_BOOSTED, 'error'); return; }
+                              const dup = cart.some((c, i) => i !== idx && c.propertyId === prop.id);
+                              if (dup) { toast(MSG_ALREADY_IN_CART, 'error'); return; }
                               onChangeProperty(idx, prop);
                               cancelEdit();
                               toast('Properti berhasil diubah', 'success');
@@ -346,7 +352,7 @@ function StepProperty({ properties, selectedPkg, isLoading, onAddToCart, cartCou
       ) : (
         <div className={styles.propertyList}>
           {properties.map((prop) => {
-            const inCart = cart.some(c => c.propertyId === prop.id && c.packageId === selectedPkg.id);
+            const inCart = cart.some(c => c.propertyId === prop.id);
             return (
               <div key={prop.id} className={`${styles.propertyCard} ${inCart ? styles.propertyCardInCart : ''}`}>
                 <div className={styles.propThumb}>
@@ -362,11 +368,12 @@ function StepProperty({ properties, selectedPkg, isLoading, onAddToCart, cartCou
                   {prop.isBoosted && <span className={styles.boostedTag}>Sedang Diboost</span>}
                 </div>
                 <button
-                  className={`${styles.addCartBtn} ${inCart ? styles.addCartBtnInCart : ''}`}
+                  className={`${styles.addCartBtn} ${inCart ? styles.addCartBtnInCart : ''} ${prop.isBoosted && !inCart ? styles.addCartBtnBoosted : ''}`}
                   onClick={() => onAddToCart(prop)}
-                  disabled={inCart}
+                  disabled={inCart || prop.isBoosted}
+                  title={prop.isBoosted ? MSG_STILL_BOOSTED : undefined}
                 >
-                  {inCart ? '✓ Di Keranjang' : '+ Keranjang'}
+                  {inCart ? '✓ Di Keranjang' : prop.isBoosted ? 'Booster Aktif' : '+ Keranjang'}
                 </button>
               </div>
             );
@@ -416,8 +423,10 @@ export default function OwnerBoosterPage() {
 
   const handleAddToCart = (property: Property) => {
     if (!selectedPkg) return;
-    const exists = cart.some(item => item.propertyId === property.id && item.packageId === selectedPkg.id);
-    if (exists) { addToast('Properti ini sudah ada di keranjang dengan paket yang sama.', 'error'); return; }
+    if (property.isBoosted) { addToast(MSG_STILL_BOOSTED, 'error'); return; }
+    // Server menolak properti yang sama muncul dua kali di checkout, paket apa pun.
+    const exists = cart.some(item => item.propertyId === property.id);
+    if (exists) { addToast(MSG_ALREADY_IN_CART, 'error'); return; }
     setCart(prev => [...prev, {
       propertyId: property.id,
       propertyTitle: property.title,
