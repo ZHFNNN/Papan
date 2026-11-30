@@ -60,27 +60,36 @@
 .priceCard {
   background: #19263c;
   border-radius: 16px;
-  padding: 1.4rem 1.5rem;
+  padding: 1.5rem;
   color: #fff;
-  height: 370px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(25, 38, 60, 0.18);
 }
-.priceLabel { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.65); margin: 0 0 0.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.priceValue { font-size: 22px; font-weight: 800; color: #fff; margin: 0 0 0.2rem; line-height: 1.2; }
-.priceEstimate { font-size: 11px; color: rgba(255,255,255,0.55); margin: 0 0 1.1rem; }
-.btnBuy { width: 100%; background: #fff; color: #19263c; border: none; border-radius: 50px; padding: 0.7rem; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 0.45rem; transition: background 0.2s, transform 0.1s; }
-.btnBuy:hover { background: #f0f0f0; transform: translateY(-1px); }
-.btnOutline { width: 100%; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.35); border-radius: 50px; padding: 0.6rem; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 0.45rem; transition: border-color 0.2s, background 0.2s; }
+.priceLabel { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.6); margin: 0 0 0.5rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.priceValue { font-size: 26px; font-weight: 800; color: #fff; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+.priceEstimate { font-size: 12px; color: rgba(255,255,255,0.55); margin: 0.6rem 0 1.25rem; }
+
+/* Harga promo */
+.promoBlock { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.promoBadge { display: inline-block; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.02em; }
+.priceOriginal { text-decoration: line-through; color: rgba(255,255,255,0.5); font-size: 13px; margin: 0; }
+.priceDiscount { color: #ff6b6b; }
+.promoUntil { font-size: 11px; color: rgba(255,255,255,0.55); margin: 2px 0 0; }
+
+/* Grup tombol aksi */
+.actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.actionRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.btnOutline { width: 100%; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 0.65rem 0.5rem; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0; transition: border-color 0.2s, background 0.2s; }
 .btnOutline:hover { border-color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.08); }
-.divider { border: none; border-top: 1px solid rgba(255,255,255,0.15); margin: 0.85rem 0; }
-.agentRow { display: flex; align-items: center; gap: 0.6rem; margin-top: auto; }
-.agentAvatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; }
+.divider { border: none; border-top: 1px solid rgba(255,255,255,0.14); margin: 1.1rem 0; }
+.agentRow { display: flex; align-items: center; gap: 0.75rem; }
+.agentAvatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; overflow: hidden; }
 .agentAvatar img { width: 100%; height: 100%; object-fit: cover; }
-.agentInfo { flex: 1; }
-.agentName { font-size: 13px; font-weight: 600; color: #fff; margin: 0; }
-.agentRole { font-size: 11px; color: rgba(255,255,255,0.55); margin: 0; }
+.agentInfo { flex: 1; min-width: 0; }
+.agentName { font-size: 14px; font-weight: 600; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agentRole { font-size: 11px; color: rgba(255,255,255,0.55); margin: 2px 0 0; }
 .agentContactBtn { background: rgba(255,255,255,0.15); border: none; border-radius: 50px; padding: 0.35rem 0.8rem; font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600; color: #fff; cursor: pointer; transition: background 0.2s; }
 .agentContactBtn:hover { background: rgba(255,255,255,0.25); }
 

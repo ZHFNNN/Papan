@@ -715,16 +715,12 @@ export default function PropertyDetailClient({ propertyId }: PropertyDetailClien
             <div className={styles.priceCard}>
               <p className={styles.priceLabel}>Harga</p>
               {prop.isDiscountActive && prop.originalPrice ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginBottom: 6 }}>
-                  <span style={{ display: 'inline-block', background: '#ef4444', color: '#fff', fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, width: 'fit-content' }}>
-                    PROMO -{prop.discountPercentage}%
-                  </span>
-                  <p style={{ textDecoration: 'line-through', color: '#888', fontSize: 14, margin: 0 }}>
-                    {prop.originalPrice}
-                  </p>
-                  <p className={styles.priceValue} style={{ color: '#dc2626' }}>{prop.price}</p>
+                <div className={styles.promoBlock}>
+                  <span className={styles.promoBadge}>PROMO -{prop.discountPercentage}%</span>
+                  <p className={styles.priceOriginal}>{prop.originalPrice}</p>
+                  <p className={`${styles.priceValue} ${styles.priceDiscount}`}>{prop.price}</p>
                   {prop.discountActiveUntil && (
-                    <p style={{ fontSize: 11, color: '#666', margin: 0 }}>
+                    <p className={styles.promoUntil}>
                       Berlaku sampai {new Date(prop.discountActiveUntil).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
                   )}
@@ -734,21 +730,25 @@ export default function PropertyDetailClient({ propertyId }: PropertyDetailClien
               )}
               <p className={styles.priceEstimate}>{prop.biayaHidup}</p>
 
-          {prop.ownerId ? (
-            <StartChatButton propertyId={prop.id} ownerId={prop.ownerId} variant="light" />
-          ) : null}
+              <div className={styles.actions}>
+                {/* TODO: ganti nomor dummy dengan nomor WhatsApp pemilik dari API */}
+                <WhatsAppButton phone="6281234567890" propertyTitle={prop.title} />
 
-          {/* TODO: ganti nomor dummy dengan owner.phoneNumber dari API */}
-          <WhatsAppButton phone="6281234567890" propertyTitle={prop.title} />
+                {prop.ownerId ? (
+                  <StartChatButton propertyId={prop.id} ownerId={prop.ownerId} variant="light" />
+                ) : null}
 
-              <button
-                className={`${styles.btnOutline} ${bookmarked ? styles.btnOutlineActive : ''}`}
-                onClick={handleBookmark}
-                disabled={bookmarkLoading}
-              >
-                {bookmarkLoading ? '…' : bookmarked ? '✓ Hapus dari Simpanan' : 'Simpan'}
-              </button>
-              <button className={styles.btnOutline} onClick={handleShare}>Bagikan</button>
+                <div className={styles.actionRow}>
+                  <button
+                    className={`${styles.btnOutline} ${bookmarked ? styles.btnOutlineActive : ''}`}
+                    onClick={handleBookmark}
+                    disabled={bookmarkLoading}
+                  >
+                    {bookmarkLoading ? '…' : bookmarked ? '✓ Tersimpan' : 'Simpan'}
+                  </button>
+                  <button className={styles.btnOutline} onClick={handleShare}>Bagikan</button>
+                </div>
+              </div>
               <hr className={styles.divider} />
               <div className={styles.agentRow}>
                 <div className={styles.agentAvatar}>
