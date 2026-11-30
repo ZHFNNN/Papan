@@ -55,17 +55,19 @@ const TABS: KategoriType[] = ['Apartemen', 'Rumah', 'Kosan'];
 
 const CITIES = ['Jakarta', 'Bandung', 'Yogyakarta', 'Semarang', 'Surabaya'];
 
+// Kode harus ada di master fasilitas (tabel Facility / prisma/seed.ts),
+// kalau tidak filternya selalu 0 hasil.
 const FACILITIES_OPTIONS = [
   { code: 'AC', label: 'AC' },
   { code: 'PARKIR_MOBIL', label: 'Parkir Mobil' },
-  { code: 'PARKIR_MOTOR', label: 'Parkir Motor' },
   { code: 'PET_FRIENDLY', label: 'Pet Friendly' },
   { code: 'FURNISHED', label: 'Furnished' },
   { code: 'WIFI', label: 'WiFi' },
   { code: 'DAPUR', label: 'Dapur' },
-  { code: 'LAUNDRY', label: 'Laundry' },
-  { code: 'KOLAM_RENANG', label: 'Kolam Renang' },
-  { code: 'GYM', label: 'Gym' },
+  { code: 'WATER_HEATER', label: 'Water Heater' },
+  { code: 'KAMAR_MANDI_DALAM', label: 'Kamar Mandi Dalam' },
+  { code: 'DEKAT_TRANSPORTASI', label: 'Dekat Transportasi' },
+  { code: 'UNFURNISHED', label: 'Unfurnished' },
 ];
 
 const PRICE_PRESETS = [
@@ -324,12 +326,11 @@ export default function KategoriPage({ aktif, categoryApiValue, bgImage, hotspot
       return raw >= priceRange[0] && (priceRange[1] >= MAX_PRICE || raw <= priceRange[1]);
     });
 
-    // Facilities — filter properti yang punya SEMUA fasilitas yang dipilih
+    // Facilities — filter properti yang punya SEMUA fasilitas yang dipilih.
+    // Dicocokkan lewat kode (PARKIR_MOBIL), bukan nama ("Parkir Mobil").
     if (filterFacilities.length > 0) {
       result = result.filter((p) =>
-        filterFacilities.every((fc) =>
-          p.fasilitas.some((f) => f.toLowerCase().includes(fc.toLowerCase()))
-        )
+        filterFacilities.every((fc) => p.fasilitasKode.includes(fc))
       );
     }
 
