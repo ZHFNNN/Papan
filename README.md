@@ -93,5 +93,11 @@ graph TD
     E -->|Push/Merge ke main| G[Production Deployment 🌍]
 ```
 
+> Deployment dibuat secara *prebuilt* dari GitHub Actions, sehingga tombol **Redeploy** di dashboard Vercel tidak bisa dipakai. Setelah mengubah environment variable di Vercel, lakukan push/merge ke `main` agar nilainya terbaca.
+
+### Cron Job
+
+`/api/cron/pricing-advisor` dijadwalkan lewat `vercel.json` setiap hari pukul 02:00 UTC (09:00 WIB). Endpoint hanya menerima request dengan header `Authorization: Bearer <CRON_SECRET>`; `CRON_SECRET` diset di Vercel (tipe *Secret*).
+
 ---
 *Dibuat untuk memenuhi kebutuhan Tugas Proyek Perangkat Lunak 1 (PPL-1).*
