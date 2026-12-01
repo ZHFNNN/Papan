@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { PropertyCategory, Role } from "@prisma/client";
+import { isAuthorizedCronRequest } from "@/lib/cron-auth";
 
 const PEAK_SEASON_MONTHS = new Set([5, 6, 7]);
 const NOTIFICATION_TYPE = "AUTO_ADVISOR";
@@ -7,7 +8,11 @@ const NOTIFICATION_TITLE = "Peluang Memaksimalkan Keuntungan";
 const NOTIFICATION_MESSAGE =
   "Saat ini sedang memasuki masa puncak pencarian properti (peak season) dengan permintaan tinggi. Pertimbangkan untuk meninjau kembali harga sewa Anda agar potensi pendapatan bulan ini lebih optimal.";
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!isAuthorizedCronRequest(request)) {
+    return Response.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
   const now = new Date();
   const month = now.getMonth();
 
