@@ -229,7 +229,7 @@ function SearchPageContent() {
         if (mapped.length === 0) {
           const detectedCategory = detectCategory(q);
           const recRes = await fetch(
-            buildPropertiesUrl({ kategori: detectedCategory ?? undefined, take: 6 }),
+            buildPropertiesUrl({ category: detectedCategory ?? undefined, take: 6 }),
           );
           const recJson = await recRes.json().catch(() => ({}));
           const recData = Array.isArray(recJson.data) ? (recJson.data as ApiProperty[]) : [];
