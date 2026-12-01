@@ -450,7 +450,7 @@ export default function KycVerificationForm({ readOnly = false }: { readOnly?: b
 
         </div>{/* end card */}
 
-        {!readOnly && (
+        {!readOnly && kycStatus !== "PENDING" && (
           <button
             className={styles.submitBtn}
             onClick={() => void handleSubmit()}
