@@ -45,6 +45,8 @@ Proyek ini dibangun menggunakan teknologi *modern web development*:
 
 ## 🚀 Menjalankan Proyek di Komputer Lokal (Development)
 
+> Untuk persiapan UAS (database lokal via Docker, akun dummy, troubleshooting), ikuti [PERSIAPAN-UAS.md](PERSIAPAN-UAS.md).
+
 ### 1. Persiapan Environment Variables
 Duplikasi file `.env.example` menjadi `.env` lalu isi nilai-nilainya:
 ```bash

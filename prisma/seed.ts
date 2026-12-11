@@ -15,7 +15,11 @@ const DEFAULT_FACILITIES = [
   { code: "DAPUR", name: "Dapur" },
 ];
 
+// Hanya untuk development lokal, jangan dipakai di database production.
+const DUMMY_PASSWORD = "password123";
 const DUMMY_OWNER_EMAIL = "owner-demo@papan.local";
+const DUMMY_USER_EMAIL = "user-demo@papan.local";
+const DUMMY_ADMIN_EMAIL = "admin-demo@papan.local";
 
 // Komponen deskripsi random agar tidak kembar
 const DESC_PARTS = {
@@ -127,19 +131,71 @@ function buildFinalProperties() {
   return result;
 }
 
+// Seed membuat akun ADMIN dengan password yang diketahui umum, jadi hanya boleh
+// dijalankan ke database lokal. Set SEED_ALLOW_REMOTE=1 untuk sengaja melewati cek ini.
+function assertLocalDatabase() {
+  const url = process.env.DATABASE_URL ?? "";
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    // URL tidak valid: biarkan Prisma yang melaporkan error koneksinya
+    return;
+  }
+  const isLocal = ["localhost", "127.0.0.1", "::1", "[::1]", "db", "postgres"].includes(host);
+  if (!isLocal && process.env.SEED_ALLOW_REMOTE !== "1") {
+    throw new Error(
+      `Seed dibatalkan: DATABASE_URL mengarah ke host "${host}", bukan database lokal. ` +
+        "Seed membuat akun dummy dengan password umum. Set SEED_ALLOW_REMOTE=1 kalau memang sengaja.",
+    );
+  }
+}
+
 async function main() {
+  assertLocalDatabase();
   console.log("Membersihkan data lama dan memproses 225 data dengan neighbourhood asli...");
 
   await Promise.all(DEFAULT_FACILITIES.map(f => prisma.facility.upsert({ where: { code: f.code }, update: {}, create: f })));
 
-  const hashedPassword = await hash("password123", 10);
-  const dummyOwner = await prisma.user.upsert({
-    where: { email: DUMMY_OWNER_EMAIL },
-    update: {},
-    create: { email: DUMMY_OWNER_EMAIL, name: "Owner Demo", passwordHash: hashedPassword, role: Role.OWNER, kycStatus: KycStatus.APPROVED },
-  });
+  // Akun dummy untuk development lokal. emailVerified wajib diisi karena
+  // login credentials menolak akun yang emailnya belum diverifikasi.
+  const hashedPassword = await hash(DUMMY_PASSWORD, 10);
+  const verifiedAt = new Date();
+  const upsertDummy = (email: string, name: string, role: Role, kycStatus: KycStatus) =>
+    prisma.user.upsert({
+      where: { email },
+      update: { name, passwordHash: hashedPassword, role, kycStatus, emailVerified: verifiedAt },
+      create: { email, name, passwordHash: hashedPassword, role, kycStatus, emailVerified: verifiedAt },
+    });
+
+  const dummyOwner = await upsertDummy(DUMMY_OWNER_EMAIL, "Owner Demo", Role.OWNER, KycStatus.APPROVED);
+  const dummyUser = await upsertDummy(DUMMY_USER_EMAIL, "Pencari Demo", Role.USER, KycStatus.NONE);
+  await upsertDummy(DUMMY_ADMIN_EMAIL, "Admin Demo", Role.ADMIN, KycStatus.NONE);
 
   const facilityByCode = new Map((await prisma.facility.findMany()).map(f => [f.code, f.id]));
+
+  // Personalisasi pencari demo supaya rekomendasi DSS langsung tampil tanpa onboarding.
+  const userPersonalization = {
+    location: "Bandung",
+    occupation: "Mahasiswa",
+    budgetMin: 0,
+    budgetMax: 2_000_000,
+    gender: "Laki-laki",
+    prefAc: true,
+    prefDekatTransportasi: true,
+  };
+  await prisma.userPersonalization.upsert({
+    where: { userId: dummyUser.id },
+    update: userPersonalization,
+    create: { userId: dummyUser.id, ...userPersonalization },
+  });
+  await prisma.userPreferenceFacility.deleteMany({ where: { userId: dummyUser.id } });
+  const userFacilityIds = ["AC", "DEKAT_TRANSPORTASI"]
+    .map(c => facilityByCode.get(c))
+    .filter((id): id is string => !!id);
+  await prisma.userPreferenceFacility.createMany({
+    data: userFacilityIds.map(facilityId => ({ userId: dummyUser.id, facilityId })),
+  });
 
   // Hapus semua data dummy sebelumnya agar bersih
   await prisma.property.deleteMany({ where: { ownerId: dummyOwner.id } });
@@ -175,6 +231,7 @@ async function main() {
   }
 
   console.log("SELESAI! 225 data dengan lokasi nyata sudah masuk.");
+  console.log(`Akun dummy (password: ${DUMMY_PASSWORD}): ${DUMMY_USER_EMAIL}, ${DUMMY_OWNER_EMAIL}, ${DUMMY_ADMIN_EMAIL}`);
 }
 
 main().catch(e => { console.error(e); process.exit(1); }).finally(async () => { await prisma.$disconnect(); });
