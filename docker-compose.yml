@@ -1,0 +1,25 @@
+# Database PostgreSQL untuk development lokal.
+# Jalankan: docker compose up -d
+# Koneksi : postgresql://papan:papan@localhost:5433/papan
+# Port host 5433 dipakai supaya tidak bentrok dengan PostgreSQL yang terpasang langsung di laptop (5432).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: papan-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: papan
+      POSTGRES_PASSWORD: papan
+      POSTGRES_DB: papan
+    ports:
+      - "5433:5432"
+    volumes:
+      - papan-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papan -d papan"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  papan-db-data:
