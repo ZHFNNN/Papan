@@ -9,6 +9,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./room.module.css";
+import { isRentListing } from "@/lib/property-input";
 
 // ─── Types ────────────────────────────────────────────────────
 
@@ -311,11 +312,11 @@ export default function ChatRoomPage() {
             <div className={styles.propertyBannerInfo}>
               <span className={styles.propertyBannerTitle}>{property.title}</span>
               <span className={styles.propertyBannerSub}>
-                {property.city} · {property.listingType === "RENT" ? "Sewa" : "Jual"}
+                {property.city} · {isRentListing(property.listingType) ? "Sewa" : "Jual"}
               </span>
               <span className={styles.propertyBannerPrice}>
                 {formatPrice(property.price)}
-                {property.listingType === "RENT" ? "/bln" : ""}
+                {isRentListing(property.listingType) ? "/bln" : ""}
               </span>
             </div>
 

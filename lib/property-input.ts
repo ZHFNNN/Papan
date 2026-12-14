@@ -25,6 +25,12 @@ export function normalizeListingType(listingType: unknown): ListingType | null {
   return (LISTING_TYPES as readonly string[]).includes(normalized) ? (normalized as ListingType) : null;
 }
 
+
+export function isRentListing(listingType: unknown): boolean {
+  return normalizeListingType(listingType) === 'SEWA';
+  //return listingType === 'RENT';
+}
+
 /** Pilihan tipe kos di form tambah & edit properti. */
 export const KOSAN_GENDER_OPTIONS: readonly { value: KosanGenderTarget; label: string }[] = [
   { value: 'PUTRI', label: 'Kost Putri' },
