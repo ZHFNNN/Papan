@@ -169,43 +169,61 @@ export async function PATCH(
   // Resolve facilities — support code preset + nama custom
   const facilityRecords = facilityItems ? await resolveFacilityRecords(facilityItems) : [];
 
-  const updated = await prisma.property.update({
-    where: { id },
-    data: {
-      title,
-      ...(normalizedCategory ? { category: normalizedCategory } : {}),
-      genderTarget: gender.genderTarget,
-      ...(typeof address === 'string' ? { address } : {}),
-      ...(location
-        ? { city, district, neighbourhood, latitude, longitude }
-        : {}),
-      ...(photoUrls ? { imageUrls: photoUrls } : {}),
-      description:  description ?? null,
-      price:        Number(price),
-      listingType:  normalizedListingType,
-      ...(normalizedDiscount !== undefined ? { discountPercentage: normalizedDiscount } : {}),
-      ...(normalizedDiscountUntil !== undefined ? { discountActiveUntil: normalizedDiscountUntil } : {}),
-      ...(facilityItems
-        ? {
-            facilities: {
-              deleteMany: {},
-              createMany: {
-                data:           facilityRecords.map((f) => ({ facilityId: f.id })),
-                skipDuplicates: true,
+  const updated = await prisma.$transaction(async (tx) => {
+    const updated = await tx.property.update({
+      where: { id },
+      data: {
+        title,
+        ...(normalizedCategory ? { category: normalizedCategory } : {}),
+        genderTarget: gender.genderTarget,
+        ...(typeof address === 'string' ? { address } : {}),
+        ...(location
+          ? { city, district, neighbourhood, latitude, longitude }
+          : {}),
+        ...(photoUrls ? { imageUrls: photoUrls } : {}),
+        description:  description ?? null,
+        price:        Number(price),
+        listingType:  normalizedListingType,
+        ...(normalizedDiscount !== undefined ? { discountPercentage: normalizedDiscount } : {}),
+        ...(normalizedDiscountUntil !== undefined ? { discountActiveUntil: normalizedDiscountUntil } : {}),
+        ...(facilityItems
+          ? {
+              facilities: {
+                deleteMany: {},
+                createMany: {
+                  data:           facilityRecords.map((f) => ({ facilityId: f.id })),
+                  skipDuplicates: true,
+                },
               },
+            }
+          : {}),
+      },
+      include: {
+        facilities: {
+          include: {
+            facility: {
+              select: { code: true, name: true },
             },
-          }
-        : {}),
-    },
-    include: {
-      facilities: {
-        include: {
-          facility: {
-            select: { code: true, name: true },
           },
         },
       },
-    },
+    });
+
+    await tx.propertyAuditLog.create({
+      data: {
+        action: 'UPDATE',
+        propertyId: updated.id,
+        actorId: session.user.id,
+        data: {
+          title: updated.title,
+          category: updated.category,
+          price: updated.price.toString(),
+          listingType: updated.listingType,
+        },
+      },
+    });
+
+    return updated;
   });
 
   // Harga, diskon, foto, dan kategori tampil di daftar properti publik
@@ -234,7 +252,13 @@ export async function DELETE(
 
   const property = await prisma.property.findUnique({
     where: { id },
-    select: { ownerId: true },
+    select: {
+      ownerId: true,
+      title: true,
+      category: true,
+      price: true,
+      listingType: true,
+    },
   });
 
   if (!property) {
@@ -245,7 +269,22 @@ export async function DELETE(
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
-  await prisma.property.delete({ where: { id } });
+  await prisma.$transaction(async (tx) => {
+    await tx.property.delete({ where: { id } });
+    await tx.propertyAuditLog.create({
+      data: {
+        action: 'DELETE',
+        propertyId: id,
+        actorId: session.user.id,
+        data: {
+          title: property.title,
+          category: property.category,
+          price: property.price.toString(),
+          listingType: property.listingType,
+        },
+      },
+    });
+  });
   invalidatePropertyListCache();
 
   return NextResponse.json({ message: 'Properti berhasil dihapus.' });

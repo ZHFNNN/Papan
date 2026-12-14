@@ -40,6 +40,7 @@ model User {
   reviewReplies ReviewReply[]
   reviewReports ReviewReport[]
   boostPayments BoostPayment[]
+  propertyAuditLog PropertyAuditLog[]
 }
 
 model Account {
@@ -430,4 +431,18 @@ model Message {
 
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model PropertyAuditLog {
+  id         String   @id @default(cuid())
+  action     String   // "CREATE" | "UPDATE" | "DELETE"
+  propertyId String
+  actorId    String
+  data       Json?    
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([propertyId])
 }

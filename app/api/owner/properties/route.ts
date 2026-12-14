@@ -69,36 +69,54 @@ export async function POST(req: NextRequest) {
 
   const facilityRecords = await resolveFacilityRecords(facilityInputs);
 
-  const property = await prisma.property.create({
-    data: {
-      ownerId:       session.user.id,
-      title,
-      category:      normalizedCategory,
-      address,
-      city,
-      district,
-      neighbourhood,
-      latitude,
-      longitude,
-      imageUrls:    photoUrls,
-      description:  description ?? null,
-      genderTarget: gender.genderTarget,
-      price:        Number(price),
-      listingType:  normalizedListingType,
-      facilities: {
-        createMany: {
-          data:            facilityRecords.map((f) => ({ facilityId: f.id })),
-          skipDuplicates:  true,
+  const property = await prisma.$transaction(async (tx) => {
+    const property = await tx.property.create({
+      data: {
+        ownerId:       session.user.id,
+        title,
+        category:      normalizedCategory,
+        address,
+        city,
+        district,
+        neighbourhood,
+        latitude,
+        longitude,
+        imageUrls:    photoUrls,
+        description:  description ?? null,
+        genderTarget: gender.genderTarget,
+        price:        Number(price),
+        listingType:  normalizedListingType,
+        facilities: {
+          createMany: {
+            data:            facilityRecords.map((f) => ({ facilityId: f.id })),
+            skipDuplicates:  true,
+          },
         },
       },
-    },
-    include: {
-      facilities: {
-        include: {
-          facility: { select: { code: true, name: true } },
+      include: {
+        facilities: {
+          include: {
+            facility: { select: { code: true, name: true } },
+          },
         },
       },
-    },
+    });
+
+    await tx.propertyAuditLog.create({
+      data: {
+        action: 'CREATE',
+        propertyId: property.id,
+        actorId: session.user.id,
+        data: {
+          title: property.title,
+          category: property.category,
+          price: property.price.toString(),
+          listingType: property.listingType,
+        },
+      },
+    });
+
+    return property;
   });
 
   invalidatePropertyListCache();
