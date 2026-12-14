@@ -33,7 +33,7 @@
       },
     });
 
-    if (!property) {
+    if (!property || property.deletedAt) {
       return NextResponse.json({ message: 'Properti tidak ditemukan.' }, { status: 404 });
     }
 

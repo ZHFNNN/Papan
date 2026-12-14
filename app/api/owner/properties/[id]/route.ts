@@ -41,7 +41,7 @@ export async function GET(
     },
   });
 
-  if (!property) {
+  if (!property || property.deletedAt) {
     return NextResponse.json({ message: 'Properti tidak ditemukan.' }, { status: 404 });
   }
 
@@ -78,10 +78,15 @@ export async function PATCH(
 
   const existing = await prisma.property.findUnique({
     where: { id },
-    select: { ownerId: true, category: true, genderTarget: true },
+    select: {
+      ownerId: true,
+      category: true,
+      genderTarget: true,
+      deletedAt: true,
+    },
   });
 
-  if (!existing) {
+  if (!existing || existing.deletedAt) {
     return NextResponse.json({ message: 'Properti tidak ditemukan.' }, { status: 404 });
   }
 
@@ -234,19 +239,25 @@ export async function DELETE(
 
   const property = await prisma.property.findUnique({
     where: { id },
-    select: { ownerId: true },
+    select: { ownerId: true, deletedAt: true },
   });
 
-  if (!property) {
-    return NextResponse.json({ message: 'Properti tidak ditemukan.' }, { status: 404 });
+  if (!property || property.deletedAt) {
+    return NextResponse.json(
+      { message: "Properti tidak ditemukan." },
+      { status: 404 },
+    );
   }
 
   if (property.ownerId !== session.user.id) {
-    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
-  await prisma.property.delete({ where: { id } });
+  await prisma.property.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  });
   invalidatePropertyListCache();
 
-  return NextResponse.json({ message: 'Properti berhasil dihapus.' });
+  return NextResponse.json({ message: "Properti berhasil dihapus." });
 }

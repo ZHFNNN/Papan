@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   }
 
   const now = new Date();
-  const conditions: Prisma.PropertyWhereInput[] = [];
+  const conditions: Prisma.PropertyWhereInput[] = [{ deletedAt: null }];
 
   if (categoryFilter) {
     conditions.push({ category: categoryFilter });

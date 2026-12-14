@@ -16,7 +16,7 @@ export async function GET() {
 
   const [properties, user] = await Promise.all([
     prisma.property.findMany({
-      where: { ownerId: userId },
+      where: { ownerId: userId, deletedAt: null },
       orderBy: { createdAt: 'desc' },
       include: {
         boosts: {

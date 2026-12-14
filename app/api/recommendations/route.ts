@@ -60,6 +60,7 @@ export async function GET() {
   }
 
   const properties = await prisma.property.findMany({
+    where: { deletedAt: null },
     select: {
       id: true,
       title: true,

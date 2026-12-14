@@ -9,7 +9,7 @@ export async function GET() {
   const userId = auth.session.user.id;
 
   const bookmarks = await prisma.bookmark.findMany({
-    where: { userId },
+    where: { userId, property: { deletedAt: null } },
     orderBy: { createdAt: 'desc' },
     include: {
       property: {
