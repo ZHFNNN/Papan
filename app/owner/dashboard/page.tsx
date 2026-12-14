@@ -223,15 +223,7 @@ export default function OwnerDashboardPage() {
           </div>
         ) : data ? (
           <>
-            {/* ── Stats ── */}
-            <div className={styles.statsGrid}>
-              <StatCard title="Total Properti" value={data.stats.totalProperties} />
-              <StatCard title="Properti Aktif" value={data.stats.activeProperties} />
-              <StatCard title="Kamar Kosan Tersewa" value={data.stats.rentedRooms} />
-              <StatCard title="Properti Terjual" value={data.stats.soldProperties} />
-              <StatCard title="Total Pendapatan" value={formatPrice(data.stats.totalRevenue)} />
-            </div>
-
+            
             {/* ── Properties List ── */}
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Properti Saya</h2>
@@ -275,23 +267,7 @@ export default function OwnerDashboardPage() {
 
                     {/* Info */}
                     <div className={styles.propertyInfo}>
-                      <div className={styles.propertyTopRow}>
-                        <h3 className={styles.propertyTitle}>{property.title}</h3>
-                        <div className={styles.propertyBadges}>
-                          <span className={styles.listingBadge}>
-                            {LISTING_TYPE_LABEL[property.listingType] ?? property.listingType}
-                          </span>
-                          {property.activeBoost && (
-                            <span className={styles.boosterBadge}>Booster</span>
-                          )}
-                          {property.isDiscountActive && property.discountPercentage && (
-                            <span className={styles.promoBadge}>Promo -{property.discountPercentage}%</span>
-                          )}
-                          <span className={`${styles.statusBadge} ${STATUS_COLOR[property.status ?? 'Aktif'] ?? styles.statusAktif}`}>
-                            {property.status ?? 'Aktif'}
-                          </span>
-                        </div>
-                      </div>
+                      
                       {property.isDiscountActive && property.discountPercentage ? (
                         <div className={styles.promoPriceRow}>
                           <p className={styles.promoOriginalPrice}>{formatPrice(property.price)}</p>
@@ -334,32 +310,16 @@ export default function OwnerDashboardPage() {
                           {property.address}
                         </p>
                       )}
-                      <p className={styles.propertyViews}>
-                        {property.bookmarkCount ?? 0} pencari properti menyimpan properti kamu
-                      </p>
                     </div>
 
                     {/* Actions */}
                     <div className={styles.propertyActions}>
                       <button
-                        className={styles.boostBtn}
-                        onClick={() => router.push(`/propertyDetail/${property.id}#reviews`)}
-                      >
-                        Review
-                      </button>
-                      <button
                         className={styles.editBtn}
-                        onClick={() => router.push(`/owner/properties/${property.id}/edit`)}
+                        onClick={() => router.push(`/owner/properties/${property.id}`)}
                       >
-                        Edit
-                      </button>
-                      <button
-                        className={styles.deleteBtn}
-                        onClick={() => openDeleteModal(property)}
-                        disabled={deletingId === property.id}
-                      >
-                        {deletingId === property.id ? '...' : 'Delete'}
-                      </button>
+                        Detail
+                      </button>                                            
                     </div>
                   </div>
                 ))}
