@@ -13,6 +13,8 @@ import {
 import { DUPLICATE_PHOTO_API_MESSAGE, duplicatePhotoMessage, splitDuplicatePhotos } from '@/lib/photo-hash';
 import { MIN_PROPERTY_PHOTOS } from '@/types/property';
 import Icon from '@/components/Icon';
+import { useUnsavedChangesWarning } from '@/components/useUnsavedChangesWarning';
+import { resolveServerFieldError } from '@/lib/property-form-errors';
 
 const MapPicker = lazy(() => import('@/components/MapPicker'));
 
@@ -112,6 +114,11 @@ function inferCategory(data: PropertyResponse): PropertyCategory {
   return '';
 }
 
+/** Bentuk data form yang dibandingkan untuk mendeteksi perubahan yang belum disimpan. */
+function serializeFormState(form: FormData, genderTarget: KosanGenderTarget | '', imageUrls: string[]): string {
+  return JSON.stringify({ form, genderTarget, imageUrls });
+}
+
 export default function EditPropertyPage() {
   const router     = useRouter();
   const params     = useParams<{ id: string }>();
@@ -127,6 +134,10 @@ export default function EditPropertyPage() {
   const [genderTarget, setGenderTarget]               = useState<KosanGenderTarget | ''>('');
   const [errors, setErrors]                           = useState<FormErrors>({});
   const [isLoading, setIsLoading]                     = useState(true);
+  // Salinan data terakhir dari server, pembanding untuk mengetahui form sudah diubah atau belum
+  const [savedSnapshot, setSavedSnapshot]             = useState<string | null>(null);
+  // true setelah simpan berhasil, supaya tidak muncul peringatan saat pindah ke dashboard
+  const [isSaved, setIsSaved]                         = useState(false);
   const [isSubmitting, setIsSubmitting]               = useState(false);
   const [loadError, setLoadError]                     = useState<string | null>(null);
   const [submitError, setSubmitError]                 = useState<string | null>(null);
@@ -224,7 +235,7 @@ export default function EditPropertyPage() {
         }
 
         setCustomFacilities(loadedCustomNames);
-        setForm({
+        const loadedForm: FormData = {
           title:                 data.title ?? '',
           address:               data.address ?? addressFromParts,
           locationLat:           typeof data.latitude  === 'number' ? data.latitude  : null,
@@ -247,9 +258,14 @@ export default function EditPropertyPage() {
           discountActiveUntil: data.discountActiveUntil
             ? data.discountActiveUntil.slice(0, 10)  // ISO → YYYY-MM-DD untuk <input type="date">
             : '',
-        });
-        setGenderTarget(normalizeGenderTarget(data.genderTarget) ?? '');
-        setExistingImageUrls(Array.isArray(data.imageUrls) ? data.imageUrls : []);
+        };
+        const loadedGender: KosanGenderTarget | '' = normalizeGenderTarget(data.genderTarget) ?? '';
+        const loadedImages = Array.isArray(data.imageUrls) ? data.imageUrls : [];
+
+        setForm(loadedForm);
+        setGenderTarget(loadedGender);
+        setExistingImageUrls(loadedImages);
+        setSavedSnapshot(serializeFormState(loadedForm, loadedGender, loadedImages));
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Gagal memuat properti.');
       } finally {
@@ -359,6 +375,12 @@ export default function EditPropertyPage() {
 
   useEffect(() => () => { newPhotoPreviews.forEach((u) => URL.revokeObjectURL(u)); }, [newPhotoPreviews]);
 
+  const isDirty =
+    savedSnapshot !== null &&
+    (newPhotos.length > 0 || serializeFormState(form, genderTarget, existingImageUrls) !== savedSnapshot);
+
+  useUnsavedChangesWarning(isDirty && !isSaved);
+
   const validate = () => {
     const next: FormErrors = {};
     if (!form.title.trim())      next.title       = 'Nama properti wajib diisi.';
@@ -443,7 +465,16 @@ export default function EditPropertyPage() {
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message ?? 'Gagal menyimpan perubahan.');
+      if (!res.ok) {
+        // 400 = validasi server: tampilkan di bawah field terkait kalau bisa dikenali
+        const fieldError = res.status === 400 ? resolveServerFieldError(data) : null;
+        if (fieldError) {
+          setErrors((prev) => ({ ...prev, [fieldError.field]: fieldError.message }));
+          return;
+        }
+        throw new Error(data.message ?? 'Gagal menyimpan perubahan.');
+      }
+      setIsSaved(true);
       router.push('/owner/dashboard');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Terjadi kesalahan. Coba lagi.');
